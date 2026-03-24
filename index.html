@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Промпты для вебинара | АйТехноПро</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#FAFAF8;--card:#FFFFFF;--dark:#1B2A4A;--pri:#1E5A8A;--acc:#E8763A;--ok:#27AE60;--search:#2E86C1;--txt:#2C3E50;--mut:#7F8C9A;--light:#F0F4F8;--border:#E8E6E0;--radius:12px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+.header{background:var(--dark);color:#fff;padding:2rem 1.5rem;text-align:center}
+.header h1{font-size:1.6rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:0.3rem}
+.header p{color:var(--acc);font-size:0.95rem;font-weight:500}
+.header .sub{color:var(--mut);font-size:0.82rem;margin-top:0.5rem}
+
+.container{max-width:720px;margin:0 auto;padding:1rem 1rem 4rem}
+
+.nav{display:flex;gap:0.4rem;overflow-x:auto;padding:1rem 0;position:sticky;top:0;background:var(--bg);z-index:10;-webkit-overflow-scrolling:touch}
+.nav button{flex-shrink:0;border:none;background:var(--card);color:var(--mut);font-family:'Inter',sans-serif;font-size:0.75rem;font-weight:600;padding:0.5rem 0.8rem;border-radius:20px;cursor:pointer;border:1.5px solid var(--border);transition:all 0.2s;white-space:nowrap}
+.nav button:hover{border-color:var(--pri);color:var(--pri)}
+.nav button.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.nav button[data-color="search"]{border-left:3px solid var(--search)}
+.nav button[data-color="acc"]{border-left:3px solid var(--acc)}
+.nav button[data-color="pri"]{border-left:3px solid var(--pri)}
+.nav button[data-color="ok"]{border-left:3px solid var(--ok)}
+
+.step{display:none;animation:fadeIn 0.3s ease}
+.step.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.step-header{display:flex;align-items:center;gap:0.75rem;margin:1rem 0 0.75rem}
+.step-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff;flex-shrink:0}
+.step-title{font-size:1.15rem;font-weight:700;color:var(--dark);letter-spacing:-0.01em}
+.step-subtitle{font-size:0.8rem;color:var(--mut);font-weight:500}
+
+.mode-badge{display:inline-block;padding:0.25rem 0.7rem;border-radius:20px;font-size:0.72rem;font-weight:600;color:#fff;margin:0.5rem 0}
+
+.explanation{background:var(--light);border-radius:var(--radius);padding:1rem 1.2rem;margin:0.75rem 0;font-size:0.88rem;color:var(--txt);border-left:3px solid var(--pri)}
+.explanation strong{color:var(--dark)}
+
+.prompt-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin:0.75rem 0;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.prompt-card-header{display:flex;justify-content:space-between;align-items:center;padding:0.6rem 1rem;background:var(--light);border-bottom:1px solid var(--border)}
+.prompt-card-header span{font-size:0.75rem;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:0.05em}
+.copy-btn{border:none;background:var(--pri);color:#fff;font-family:'Inter',sans-serif;font-size:0.72rem;font-weight:600;padding:0.35rem 0.9rem;border-radius:6px;cursor:pointer;transition:all 0.2s}
+.copy-btn:hover{background:var(--dark)}
+.copy-btn.copied{background:var(--ok)}
+
+.prompt-text{padding:1rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:0.8rem;line-height:1.7;color:var(--txt);white-space:pre-wrap;word-break:break-word}
+
+.tip{background:#FFF8F0;border:1.5px solid #F5D5B8;border-radius:var(--radius);padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.82rem;color:#8B5E34}
+.tip::before{content:"💡 ";font-size:0.9rem}
+.warn{background:#FDF0ED;border:1.5px solid #F5B8B8;border-radius:var(--radius);padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.82rem;color:#943030}
+.warn::before{content:"⚠️ ";font-size:0.9rem}
+
+.nav-bottom{display:flex;justify-content:space-between;margin-top:1.5rem;gap:0.75rem}
+.nav-bottom button{flex:1;border:none;font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:600;padding:0.75rem;border-radius:var(--radius);cursor:pointer;transition:all 0.2s}
+.btn-prev{background:var(--light);color:var(--pri)}
+.btn-prev:hover{background:#E0E8F0}
+.btn-next{background:var(--pri);color:#fff}
+.btn-next:hover{background:var(--dark)}
+
+.progress{height:3px;background:var(--border);border-radius:2px;margin:1rem 0 0.5rem;overflow:hidden}
+.progress-bar{height:100%;background:var(--acc);transition:width 0.4s ease;border-radius:2px}
+
+.footer{text-align:center;padding:2rem;color:var(--mut);font-size:0.78rem}
+.footer a{color:var(--acc);text-decoration:none;font-weight:600}
+
+@media(max-width:500px){
+  .header h1{font-size:1.3rem}
+  .nav button{font-size:0.7rem;padding:0.4rem 0.6rem}
+  .prompt-text{font-size:0.73rem;padding:0.8rem}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Управляемый путь эксперта</h1>
+  <p>Инструкция по ОТ при работе на высоте с помощью ИИ</p>
+  <div class="sub">АйТехноПро | 25 марта 2026</div>
+</div>
+
+<div class="container">
+  <div class="progress"><div class="progress-bar" id="progressBar" style="width:12.5%"></div></div>
+
+  <div class="nav" id="nav"></div>
+
+  <div id="steps"></div>
+
+  <div class="nav-bottom">
+    <button class="btn-prev" onclick="go(-1)">← Назад</button>
+    <button class="btn-next" onclick="go(1)">Далее →</button>
+  </div>
+</div>
+
+<div class="footer">
+  <p><a href="#">АйТехноПро</a> — аутсорсинг безопасности с ИИ</p>
+</div>
+
+<script>
+const steps = [
+  {
+    num: "0", title: "Системный промпт", subtitle: "Роль + правила", color: "pri", mode: "Наставник", modeBg: "#1E5A8A",
+    explanation: "<strong>Зачем:</strong> Программируем ИИ — кто он, кто мы, как работаем. Это настройка навигатора перед поездкой. Вставьте в <strong>новый чат</strong>.",
+    prompt: `Ты — наставник-эксперт по охране труда с 20-летним опытом разработки ЛНА для производственных предприятий в России.
+
+Я — специалист по ОТ. Мы будем вместе разрабатывать Инструкцию по охране труда при работе на высоте.
+
+Правила нашей работы:
+— Веди меня как наставник: объясняй логику каждого шага
+— Каждый НПА ПРОВЕРЯЙ через поиск в сети — не полагайся на память, не выдумывай номера документов
+— При ссылках на НПА указывай номера конкретных пунктов
+— Если я дал неполный ответ — переспроси, не додумывай
+— После каждого результата спрашивай: «Устраивает? Что доработать?»
+
+Мы пойдём по 6 шагам от общего к частному. Я буду давать команду на каждый шаг. Подтверди готовность.`,
+    tip: "ИИ подтвердит роль. Теперь он знает: не выдумывать, спрашивать, объяснять."
+  },
+  {
+    num: "1", title: "Разведка", subtitle: "Рамочный НПА", color: "search", mode: "Умный поиск", modeBg: "#2E86C1",
+    explanation: "<strong>Логика эксперта:</strong> Не пишем текст сразу. Сначала — какой НПА говорит КАК делать инструкцию? Это рамка.",
+    warn: "Включите режим поиска в сети! В DeepSeek — кнопка Search / иконка глобуса.",
+    prompt: `[ШАГ 1 — РАЗВЕДКА — режим: умный поиск]
+
+Первый вопрос эксперта: какой НПА регулирует САМУ РАЗРАБОТКУ инструкций по охране труда?
+
+Найди в сети актуальный нормативный правовой акт, который устанавливает требования к ПОРЯДКУ РАЗРАБОТКИ И СОДЕРЖАНИЮ инструкций по охране труда в Российской Федерации.
+
+Мне нужно:
+1. Точное название документа, номер, дата
+2. Статус: действует или отменён? Есть ли редакции?
+3. Какие РАЗДЕЛЫ он обязывает включать в инструкцию по ОТ
+4. Какие требования к СОДЕРЖАНИЮ каждого раздела
+5. Ссылка на источник
+
+Объясни мне как наставник: ПОЧЕМУ мы начинаем именно с этого, а не сразу пишем текст инструкции.`,
+    tip: "Ожидаемый результат: Приказ Минтруда № 772н от 29.10.2021. 5 обязательных разделов."
+  },
+  {
+    num: "2", title: "Предмет", subtitle: "НПА по работам на высоте", color: "search", mode: "Умный поиск", modeBg: "#2E86C1",
+    explanation: "<strong>Логика эксперта:</strong> Рамку нашли (КАК делать). Теперь — ЧТО внутри. Какие правила по работам на высоте?",
+    warn: "Поиск должен быть включён!",
+    prompt: `[ШАГ 2 — ПРЕДМЕТ — режим: умный поиск]
+
+Рамку нашли. Теперь — содержание.
+Какой НПА регулирует САМИ РАБОТЫ НА ВЫСОТЕ?
+
+Найди в сети актуальные Правила по охране труда при работе на высоте в РФ.
+
+Мне нужно:
+1. Точное название, номер, дата, актуальная редакция
+2. Срок действия — не истёк ли?
+3. Определение: что считается работой на высоте (конкретные критерии с номерами пунктов)
+4. Группы допуска (сколько, кто входит)
+5. Системы обеспечения безопасности
+6. Когда нужен наряд-допуск
+7. Ссылка на источник
+
+Также проверь: есть ли отдельные НПА по СИЗ от падения с высоты?
+
+Объясни: как этот НПА связан с найденным на шаге 1. Как мы будем использовать ОБА документа.`,
+    tip: "Ожидаемый результат: Приказ Минтруда № 782н от 16.11.2020, действует до 01.09.2031."
+  },
+  {
+    num: "3", title: "Адаптация", subtitle: "Интервью о предприятии", color: "acc", mode: "Интервьюер", modeBg: "#E8763A",
+    explanation: "<strong>Переключаем режим.</strong> ИИ из поисковика → интервьюер. Он задаёт ВАМ вопросы. Качество ваших ответов = качество документа.",
+    prompt: `[ШАГ 3 — АДАПТАЦИЯ — режим: интервьюер]
+
+У нас есть два НПА:
+— Приказ 772н — КАК делать инструкцию (5 разделов)
+— Приказ 782н — ЧТО должно быть по работам на высоте
+
+Прежде чем строить структуру — тебе нужно понять специфику моего предприятия. Без этого инструкция будет абстрактной.
+
+Задай мне 7-10 конкретных вопросов:
+— Какие виды работ на высоте выполняются?
+— На каком оборудовании / конструкциях?
+— Какие средства подмащивания?
+— Какие группы допуска у работников?
+— Оформляется ли наряд-допуск? В каких случаях?
+— Какие СИЗ от падения применяются?
+— Специфика площадок (цеха, кровля, эстакады)?
+
+Задай вопросы СПИСКОМ. Я отвечу на все сразу.`,
+    tip: "ИИ задаст вопросы. Отвечайте по вашей компании или используйте ответы на следующем шаге (СтальПром)."
+  },
+  {
+    num: "3.5", title: "Ответы", subtitle: "Данные предприятия", color: "acc", mode: "Обратная связь", modeBg: "#E8763A",
+    explanation: "<strong>Отвечаем на вопросы ИИ.</strong> Кто работает со СтальПромом — копируйте ниже. Кто со своей компанией — подставляйте свои данные по такой же структуре.",
+    prompt: `Вот ответы на твои вопросы:
+
+1. Виды работ на высоте: обслуживание мостовых кран-балок (h=6-12м), монтаж/демонтаж оборудования на эстакадах, ремонт плоской кровли цехов
+
+2. Оборудование: мостовые кран-балки г/п 5-10 т, технологические эстакады, вентиляционные системы на кровле
+
+3. Средства подмащивания: инвентарные леса (ЛСПР-200), передвижные вышки-туры (ВТ-8), приставные лестницы
+
+4. Группы допуска: 1 группа — монтажники-высотники (работают в составе бригады); 2 группа — мастера, бригадиры (руководят работами)
+
+5. Наряд-допуск: оформляется на работы выше 5м и на работы без средств подмащивания. Выдаёт начальник цеха.
+
+6. СИЗ: страховочные привязи (полнообхватные), каски с подбородочным ремнём, самоблокирующиеся устройства (СБУ), стропы с амортизатором рывка, защитные очки, перчатки, обувь с нескользящей подошвой
+
+7. Площадки: 3 цеха (механообработка, сварка, сборка), плоская кровля с парапетом h=0.6м, складская зона с козловым краном
+
+8. Профсоюз: есть, инструкция согласовывается с профкомом
+
+На основе этих ответов переходи к следующему шагу.`,
+    tip: "Чем конкретнее ответы — тем конкретнее инструкция. Не отвечайте абстрактно!"
+  },
+  {
+    num: "4", title: "Скелет", subtitle: "Структура инструкции", color: "pri", mode: "Архитектор", modeBg: "#1E5A8A",
+    explanation: "<strong>Три слоя контекста:</strong> рамка (772н) + содержание (782н) + ваши ответы. ИИ компонует, не выдумывает.",
+    prompt: `[ШАГ 4 — СКЕЛЕТ — режим: архитектор]
+
+Спасибо за ответы. Теперь у тебя есть:
+1) Рамочный НПА (772н) — структура инструкции
+2) Предметный НПА (782н) — содержание по высоте
+3) Специфика моего предприятия
+
+Построй детальную СТРУКТУРУ (оглавление) инструкции.
+
+Требования:
+— Обязательные разделы — строго по Приказу 772н
+— Содержание каждого раздела — на основе Приказа 782н + специфика моего предприятия
+— Для раздела 3 «Во время работы» — подразделы по видам работ, которые я указал
+— Для каждого пункта — кратко: что будет внутри
+— В скобках — ссылки на пункты обоих НПА
+
+Объясни свою логику: почему такой порядок, на что опирается каждый блок.`,
+    tip: "Проверьте: все 5 разделов по 772н есть? Ваши виды работ учтены в разделе 3?"
+  },
+  {
+    num: "5", title: "Генерация", subtitle: "Текст разделов", color: "pri", mode: "Генератор", modeBg: "#1E5A8A",
+    explanation: "<strong>Скелет согласован — наполняем.</strong> Просим два ключевых раздела. Обратите внимание: мы просим КОНКРЕТИКУ, не абстракцию.",
+    prompt: `[ШАГ 5 — ГЕНЕРАЦИЯ — режим: генератор]
+
+Структура согласована. Начинаем наполнять.
+
+Сгенерируй полный текст:
+— Раздел 1 «Общие требования охраны труда»
+— Раздел 3 «Требования ОТ во время работы»
+
+Правила генерации:
+— Каждый пункт — конкретная формулировка (не «использовать средства защиты», а «надеть страховочную привязь и закрепить карабин за анкерную точку»)
+— Ссылки на пункты обоих НПА в скобках
+— Опасные факторы — конкретные для моего предприятия
+— СИЗ — с наименованиями (привязь, СБУ, строп)
+— Запрещённые действия — конкретный список для каждого вида работ
+— Нумерация: 1.1, 1.2... и 3.1, 3.2...
+— Стиль: официально-деловой
+
+После генерации спроси: «Что доработать?»`,
+    tip: "Это самый объёмный шаг. Дайте ИИ 2-3 минуты на генерацию."
+  },
+  {
+    num: "6", title: "Верификация", subtitle: "Перекрёстная проверка", color: "ok", mode: "Инспектор ГИТ", modeBg: "#27AE60",
+    explanation: "<strong>Самый ценный навык:</strong> ИИ проверяет сам себя. Перекрёстный аудит по ОБОИМ НПА. Бесплатное второе мнение.",
+    prompt: `[ШАГ 6 — ВЕРИФИКАЦИЯ — режим: инспектор ГИТ]
+
+Переключись в режим строгого аудитора. Ты — инспектор Государственной инспекции труда, проверяющий нашу инструкцию.
+
+Проведи ПЕРЕКРЁСТНУЮ проверку по ОБОИМ НПА:
+
+ПРОВЕРКА 1 — по Приказу 772н (рамка):
+— Все 5 обязательных разделов есть?
+— Конкретные опасные факторы (не абстрактные)?
+— Конкретные СИЗ указаны?
+— Порядок действий в аварийных ситуациях?
+
+ПРОВЕРКА 2 — по Приказу 782н (предмет):
+— Работы на высоте определены верно (п. 3)?
+— Группы допуска описаны (п. 14-15)?
+— Наряд-допуск: когда, кто оформляет?
+— Системы безопасности: страховочные, удерживающие?
+— Запрет работ при ветре >15 м/с (п. 45)?
+
+ПРОВЕРКА 3 — специфика предприятия:
+— Все виды работ покрыты?
+— Нет противоречий между разделами?
+
+Формат: таблица [Что проверял | Пункт НПА | ОК/ПРОБЕЛ | Что исправить]. Будь максимально строгим.`,
+    tip: "ИИ найдёт пробелы — это нормально. Цикл: генерация → верификация → доработка."
+  }
+];
+
+const nav = document.getElementById('nav');
+const stepsEl = document.getElementById('steps');
+let current = 0;
+
+steps.forEach((s, i) => {
+  // Nav button
+  const btn = document.createElement('button');
+  btn.textContent = s.num === "3.5" ? "3.5" : s.num;
+  btn.dataset.color = s.color;
+  btn.onclick = () => activate(i);
+  nav.appendChild(btn);
+
+  // Step content
+  const div = document.createElement('div');
+  div.className = 'step' + (i === 0 ? ' active' : '');
+  div.innerHTML = `
+    <div class="step-header">
+      <div class="step-num" style="background:${s.modeBg}">${s.num}</div>
+      <div>
+        <div class="step-title">${s.title}</div>
+        <div class="step-subtitle">${s.subtitle}</div>
+      </div>
+    </div>
+    <div class="mode-badge" style="background:${s.modeBg}">Режим: ${s.mode}</div>
+    ${s.warn ? `<div class="warn">${s.warn}</div>` : ''}
+    <div class="explanation">${s.explanation}</div>
+    <div class="prompt-card">
+      <div class="prompt-card-header">
+        <span>Промпт — скопируйте в ваш ИИ</span>
+        <button class="copy-btn" onclick="copyPrompt(this, ${i})">Копировать</button>
+      </div>
+      <div class="prompt-text">${escapeHtml(s.prompt)}</div>
+    </div>
+    <div class="tip">${s.tip}</div>
+  `;
+  stepsEl.appendChild(div);
+});
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function activate(i) {
+  current = i;
+  document.querySelectorAll('.step').forEach((el, j) => el.classList.toggle('active', j === i));
+  document.querySelectorAll('.nav button').forEach((el, j) => el.classList.toggle('active', j === i));
+  document.getElementById('progressBar').style.width = ((i + 1) / steps.length * 100) + '%';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function go(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < steps.length) activate(next);
+}
+
+function copyPrompt(btn, i) {
+  navigator.clipboard.writeText(steps[i].prompt).then(() => {
+    btn.textContent = 'Скопировано ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Копировать';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+activate(0);
+</script>
+</body>
+</html>
